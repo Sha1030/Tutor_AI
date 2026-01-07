@@ -38,6 +38,7 @@ const quizData = [
 ];
 
 export default function AssessmentPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<{[key: number]: string}>({});
   const [showResults, setShowResults] = useState(false);
@@ -74,7 +75,7 @@ export default function AssessmentPage({ params }: { params: { id: string } }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Assessment: Algebra Quiz ${params.id}`}
+        title={`Assessment: Algebra Quiz ${id}`}
         description="Test your knowledge and skills."
       />
       <Card>
