@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,7 +37,8 @@ const quizData = [
   },
 ];
 
-export default function AssessmentPage({ params }: { params: { id: string } }) {
+export default function AssessmentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<{[key: number]: string}>({});
   const [showResults, setShowResults] = useState(false);
@@ -74,7 +75,7 @@ export default function AssessmentPage({ params }: { params: { id: string } }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Assessment: Algebra Quiz ${params.id}`}
+        title={`Assessment: Algebra Quiz ${id}`}
         description="Test your knowledge and skills."
       />
       <Card>
