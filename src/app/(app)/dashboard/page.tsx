@@ -190,10 +190,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-// Add this component to your project, e.g. in components/ui/list.tsx
-// if it doesn't exist
-declare module "@/components/ui/list" {
-    const List: React.FC<React.HTMLAttributes<HTMLUListElement>>;
-    const ListItem: React.FC<React.HTMLAttributes<HTMLLIElement>>;
-}
