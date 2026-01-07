@@ -88,6 +88,17 @@ const SidebarProvider = React.forwardRef<
       },
       [setOpenProp, open]
     )
+    
+    React.useEffect(() => {
+      const cookieValue = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`))
+        ?.split("=")[1]
+      if (cookieValue) {
+        setOpen(cookieValue === "true")
+      }
+    }, [setOpen])
+
 
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {
