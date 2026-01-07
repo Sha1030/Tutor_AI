@@ -17,7 +17,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Bot, GitNetwork, Video, BookOpen, ClipboardCheck, Clock } from 'lucide-react';
+import { Bot, Network, Video, BookOpen, ClipboardCheck, Clock } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
@@ -128,7 +128,7 @@ export default function PathsPage() {
                   <AccordionItem value={`item-${index}`} key={index}>
                     <AccordionTrigger>
                       <div className="flex items-center gap-3">
-                         {contentIcons[step.contentType] || <GitNetwork className="h-5 w-5 text-muted-foreground" />}
+                         {contentIcons[step.contentType] || <Network className="h-5 w-5 text-muted-foreground" />}
                         <span className="text-left font-medium">{step.title}</span>
                       </div>
                     </AccordionTrigger>

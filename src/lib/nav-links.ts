@@ -5,7 +5,7 @@ import {
   FlaskConical,
   Lightbulb,
   FileText,
-  GitNetwork,
+  Network,
   Settings,
 } from "lucide-react";
 import type { NavLink } from "./types";
@@ -51,7 +51,7 @@ export const navLinks: NavLink[] = [
   {
     href: "/paths",
     label: "Learning Paths",
-    icon: GitNetwork,
+    icon: Network,
     roles: ["admin"],
   },
 ];
