@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 
 import { navLinks, settingsLink } from '@/lib/nav-links';
 import type { UserRole } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import {
   SidebarMenu,
   SidebarMenuItem,
@@ -37,11 +36,11 @@ export function MainNav() {
               as={Link}
               href={link.href}
             >
-              <>
+              <div>
                 <link.icon />
                 <span>{link.label}</span>
                 {link.badge && <SidebarMenuBadge>{link.badge}</SidebarMenuBadge>}
-              </>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
@@ -56,10 +55,10 @@ export function MainNav() {
             as={Link}
             href={settingsLink.href}
           >
-            <>
+            <div>
               <settingsLink.icon />
               <span>{settingsLink.label}</span>
-            </>
+            </div>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
