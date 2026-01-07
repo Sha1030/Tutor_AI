@@ -30,37 +30,37 @@ export function MainNav() {
       <SidebarMenu>
         {visibleLinks.map(link => (
           <SidebarMenuItem key={link.href}>
-            <Link href={link.href} passHref>
-              <SidebarMenuButton
-                asChild
-                isActive={isLinkActive(link.href)}
-                tooltip={link.label}
-              >
-                <a>
-                  <link.icon />
-                  <span>{link.label}</span>
-                  {link.badge && <SidebarMenuBadge>{link.badge}</SidebarMenuBadge>}
-                </a>
-              </SidebarMenuButton>
-            </Link>
+            <SidebarMenuButton
+              asChild
+              isActive={isLinkActive(link.href)}
+              tooltip={link.label}
+              as={Link}
+              href={link.href}
+            >
+              <>
+                <link.icon />
+                <span>{link.label}</span>
+                {link.badge && <SidebarMenuBadge>{link.badge}</SidebarMenuBadge>}
+              </>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
       
       <SidebarMenu>
         <SidebarMenuItem>
-          <Link href={settingsLink.href} passHref>
-            <SidebarMenuButton
-              asChild
-              isActive={isLinkActive(settingsLink.href)}
-              tooltip={settingsLink.label}
-            >
-              <a>
-                <settingsLink.icon />
-                <span>{settingsLink.label}</span>
-              </a>
-            </SidebarMenuButton>
-          </Link>
+          <SidebarMenuButton
+            asChild
+            isActive={isLinkActive(settingsLink.href)}
+            tooltip={settingsLink.label}
+            as={Link}
+            href={settingsLink.href}
+          >
+            <>
+              <settingsLink.icon />
+              <span>{settingsLink.label}</span>
+            </>
+          </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
     </div>
