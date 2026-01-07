@@ -29,9 +29,8 @@ export function MainNav() {
       <SidebarMenu>
         {visibleLinks.map(link => (
           <SidebarMenuItem key={link.href}>
-            <Link href={link.href} passHref legacyBehavior>
+            <Link href={link.href}>
               <SidebarMenuButton
-                as="a"
                 isActive={isLinkActive(link.href)}
                 tooltip={link.label}
               >
@@ -46,9 +45,8 @@ export function MainNav() {
       
       <SidebarMenu>
         <SidebarMenuItem>
-          <Link href={settingsLink.href} passHref legacyBehavior>
+          <Link href={settingsLink.href}>
             <SidebarMenuButton
-              as="a"
               isActive={isLinkActive(settingsLink.href)}
               tooltip={settingsLink.label}
             >
