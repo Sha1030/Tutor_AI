@@ -29,37 +29,39 @@ export function MainNav() {
       <SidebarMenu>
         {visibleLinks.map(link => (
           <SidebarMenuItem key={link.href}>
-            <SidebarMenuButton
-              asChild
-              isActive={isLinkActive(link.href)}
-              tooltip={link.label}
-              as={Link}
-              href={link.href}
-            >
-              <div>
-                <link.icon />
-                <span>{link.label}</span>
-                {link.badge && <SidebarMenuBadge>{link.badge}</SidebarMenuBadge>}
-              </div>
-            </SidebarMenuButton>
+             <Link href={link.href} passHref>
+                <SidebarMenuButton
+                as="a"
+                isActive={isLinkActive(link.href)}
+                tooltip={link.label}
+                href={link.href}
+                >
+                <div>
+                    <link.icon />
+                    <span>{link.label}</span>
+                    {link.badge && <SidebarMenuBadge>{link.badge}</SidebarMenuBadge>}
+                </div>
+                </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
       
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            isActive={isLinkActive(settingsLink.href)}
-            tooltip={settingsLink.label}
-            as={Link}
-            href={settingsLink.href}
-          >
-            <div>
-              <settingsLink.icon />
-              <span>{settingsLink.label}</span>
-            </div>
-          </SidebarMenuButton>
+           <Link href={settingsLink.href} passHref>
+                <SidebarMenuButton
+                    as="a"
+                    isActive={isLinkActive(settingsLink.href)}
+                    tooltip={settingsLink.label}
+                    href={settingsLink.href}
+                >
+                    <div>
+                    <settingsLink.icon />
+                    <span>{settingsLink.label}</span>
+                    </div>
+                </SidebarMenuButton>
+            </Link>
         </SidebarMenuItem>
       </SidebarMenu>
     </div>
