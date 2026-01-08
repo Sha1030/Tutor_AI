@@ -26,15 +26,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ContentPage() {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
   const coursesQuery = useMemoFirebase(() => {
-    // Only fetch courses if the user is logged in.
     if (!firestore || !user) return null;
     return collection(firestore, 'courses');
   }, [firestore, user]);
 
-  const { data: courses, isLoading } = useCollection(coursesQuery);
+  const { data: courses, isLoading: coursesLoading } = useCollection(coursesQuery);
+  const isLoading = isUserLoading || coursesLoading;
 
   return (
     <div className="space-y-6">
@@ -72,7 +72,7 @@ export default function ContentPage() {
                     <TableCell><Skeleton className="h-8 w-8" /></TableCell>
                   </TableRow>
                 ))}
-              {courses?.map((course: any) => (
+              {!isLoading && courses?.map((course: any) => (
                 <TableRow key={course.id}>
                   <TableCell className="font-medium">{course.name}</TableCell>
                   <TableCell>{course.subject || 'N/A'}</TableCell>

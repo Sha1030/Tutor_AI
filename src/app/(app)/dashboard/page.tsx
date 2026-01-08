@@ -51,14 +51,15 @@ const chartConfig = {
 
 export default function DashboardPage() {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
   const coursesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'courses'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: courses, isLoading: coursesLoading } = useCollection(coursesQuery);
+  const isLoading = isUserLoading || coursesLoading;
 
   return (
     <div className="space-y-6">
@@ -157,7 +158,7 @@ export default function DashboardPage() {
             <CardDescription>Continue your learning journey.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {coursesLoading && [...Array(3)].map((_, i) => (
+            {isLoading && [...Array(3)].map((_, i) => (
               <div key={i} className="flex items-center gap-4 rounded-lg p-2">
                 <Skeleton className="h-[75px] w-[100px] rounded-md" />
                 <div className="flex-1 space-y-2">
@@ -167,7 +168,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ))}
-            {courses?.map((course: any) => (
+            {!isLoading && courses?.map((course: any) => (
               <div
                 key={course.id}
                 className="flex items-center gap-4 rounded-lg p-2 transition-colors hover:bg-muted/50"
