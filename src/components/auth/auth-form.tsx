@@ -29,6 +29,7 @@ import { Mail, Lock, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUserRole } from "@/hooks/use-user-role";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address."),
@@ -67,7 +68,7 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
     try {
-      initiateEmailSignIn(auth, values.email, values.password);
+      await signInWithEmailAndPassword(auth, values.email, values.password)
       const role = values.email === 'admin@gmail.com' ? 'admin' : 'student';
       setRole(role);
       toast({
@@ -79,7 +80,7 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message,
+        description: "Invalid email or password.",
       });
     } finally {
       setLoading(false);
@@ -124,12 +125,13 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   };
 
   const defaultTab = isAdmin ? "login" : "login";
+  const registerTab = <TabsTrigger value="register">Register</TabsTrigger>;
 
   return (
     <Tabs defaultValue={defaultTab} className="w-full max-w-md">
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="register">Register</TabsTrigger>
+        {isAdmin ? null : registerTab}
       </TabsList>
       <TabsContent value="login">
         <Card className="border-none shadow-lg">
