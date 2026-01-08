@@ -7,6 +7,7 @@ import {
   FileText,
   Network,
   Settings,
+  Users,
 } from "lucide-react";
 import type { NavLink } from "./types";
 
@@ -22,6 +23,12 @@ export const navLinks: NavLink[] = [
     label: "Analytics",
     icon: BarChart3,
     roles: ["instructor", "admin"],
+  },
+  {
+    href: "/users",
+    label: "User Management",
+    icon: Users,
+    roles: ["admin"],
   },
   {
     href: "/content",
