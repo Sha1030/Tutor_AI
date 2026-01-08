@@ -19,7 +19,7 @@ export function MainNav() {
     return pathname === href;
   };
 
-  const visibleLinks = navLinks.filter(link => link.roles.includes(role));
+  const visibleLinks = navLinks.filter(link => link.roles.includes(role || 'student'));
 
   return (
     <div className="flex flex-1 flex-col justify-between">
