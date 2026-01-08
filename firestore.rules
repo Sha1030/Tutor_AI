@@ -13,7 +13,7 @@
  *
  * Key Security Decisions:
  * - Default Deny: All paths are closed by default. Access must be explicitly granted.
- * - User Privacy: Users can only access data within their own `/users/{userId}` data tree. Listing all users is explicitly disallowed to protect privacy.
+ * - User Privacy: Users can only access data within their own `/users/{userId}` data tree. Listing all users is restricted to admins.
  * - Course Content: All signed-in users can read course, module, assessment, and question data. This allows students to browse the course catalog.
  *   However, only the designated instructor for a course can create, update, or delete its content.
  * - Submissions: Students can create their own submissions. Submissions can only be read by the student who created them or the course instructor.
@@ -49,6 +49,11 @@ service cloud.firestore {
       return isSignedIn() && get(/databases/$(database)/documents/courses/$(courseId)).data.instructorId == request.auth.uid;
     }
 
+    // Checks if the requesting user has an 'admin' role in their user profile.
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     // Validates that the user profile being created has an 'id' field matching the document's userId
     function isValidNewUser(userId) {
       return request.resource.data.id == userId;
@@ -75,12 +80,13 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (create) A new user can create their own profile document if their auth UID matches the document ID.
-     * @deny (get) An authenticated user cannot read another user's profile.
-     * @principle Restricts access to a user's own data tree and enforces self-creation of profiles.
+     * @allow (get) A user can get their own profile, or an admin can.
+     * @allow (list) Only admins can list all users.
+     * @principle Restricts access to a user's own data tree and enforces self-creation of profiles, with admin override.
      */
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && isValidNewUser(userId);
       allow update: if isOwner(userId) && isExistingDoc() && isIdImmutable();
       allow delete: if false;
@@ -184,3 +190,4 @@ service cloud.firestore {
     }
   }
 }
+    
