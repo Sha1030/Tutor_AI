@@ -23,7 +23,7 @@ body {
     --accent: 275 51% 63%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 0 0% 100%;
     --border: 210 29% 89%;
     --input: 210 29% 89%;
     --ring: 212 86% 60%;
@@ -57,8 +57,8 @@ body {
     --muted-foreground: 215 16% 57%;
     --accent: 275 51% 63%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
     --border: 222 47% 15%;
     --input: 222 47% 15%;
     --ring: 212 86% 60%;

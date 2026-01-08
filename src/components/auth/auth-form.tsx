@@ -68,14 +68,18 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password)
-      const role = values.email === 'admin@gmail.com' ? 'admin' : 'student';
-      setRole(role);
-      toast({
-        title: "Login Successful",
-        description: "Welcome back!",
-      });
-      router.push("/dashboard");
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      if (userCredential.user) {
+        const role = values.email === 'admin@gmail.com' ? 'admin' : 'student';
+        setRole(role);
+        toast({
+          title: "Login Successful",
+          description: "Welcome back!",
+        });
+        router.push("/dashboard");
+      } else {
+        throw new Error("Login failed");
+      }
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -124,14 +128,47 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
     }
   };
 
-  const defaultTab = isAdmin ? "login" : "login";
-  const registerTab = <TabsTrigger value="register">Register</TabsTrigger>;
+  if (isAdmin) {
+    return (
+       <Card className="border-none shadow-lg w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Welcome Back</CardTitle>
+            <CardDescription>
+              Enter your credentials to access your account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="login-email">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="login-email" type="email" placeholder="m@example.com" {...loginForm.register("email")} className="pl-10" />
+                </div>
+                {loginForm.formState.errors.email && <p className="text-sm text-destructive">{loginForm.formState.errors.email.message}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="login-password">Password</Label>
+                 <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="login-password" type="password" {...loginForm.register("password")} className="pl-10" />
+                </div>
+                {loginForm.formState.errors.password && <p className="text-sm text-destructive">{loginForm.formState.errors.password.message}</p>}
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Signing in..." : "Sign In"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+    )
+  }
 
   return (
-    <Tabs defaultValue={defaultTab} className="w-full max-w-md">
+    <Tabs defaultValue="login" className="w-full max-w-md">
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="login">Login</TabsTrigger>
-        {isAdmin ? null : registerTab}
+        <TabsTrigger value="register">Register</TabsTrigger>
       </TabsList>
       <TabsContent value="login">
         <Card className="border-none shadow-lg">
