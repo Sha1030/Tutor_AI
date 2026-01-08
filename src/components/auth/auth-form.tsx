@@ -67,6 +67,25 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
+    if (isAdmin) {
+      if (values.email === 'admin@gmail.com' && values.password === 'Admin@123') {
+        setRole('admin');
+        toast({
+          title: "Login Successful",
+          description: "Welcome back, Admin!",
+        });
+        router.push("/dashboard");
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "Invalid email or password.",
+        });
+      }
+      setLoading(false);
+      return;
+    }
+
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       if (userCredential.user) {
