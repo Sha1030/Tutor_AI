@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,8 +53,6 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const { setRole } = useUserRole();
   const auth = useAuth();
   const firestore = useFirestore();
-  const [submitted, setSubmitted] = useState(false);
-
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -66,9 +64,9 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
-  useEffect(() => {
-    if (submitted && isAdmin) {
-      const values = loginForm.getValues();
+  const handleLogin = async (values: LoginFormValues) => {
+    setLoading(true);
+    if (isAdmin) {
       if (values.email === 'admin@gmail.com' && values.password === 'Admin@123') {
         setRole('admin');
         toast({
@@ -82,16 +80,8 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
           title: "Login Failed",
           description: "Invalid email or password.",
         });
+        setLoading(false);
       }
-      setLoading(false);
-      setSubmitted(false);
-    }
-  }, [submitted, isAdmin, loginForm, setRole, router, toast]);
-
-  const handleLogin = async (values: LoginFormValues) => {
-    setLoading(true);
-    if (isAdmin) {
-      setSubmitted(true);
       return;
     }
 
