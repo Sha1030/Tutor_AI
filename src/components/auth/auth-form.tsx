@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -10,7 +11,7 @@ import {
   initiateEmailSignIn,
   initiateEmailSignUp,
 } from "@/firebase/non-blocking-login";
-import { doc, setDoc } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
     setLoading(true);
     try {
       initiateEmailSignIn(auth, values.email, values.password);
-      const role = isAdmin ? 'admin' : 'student';
+      const role = values.email === 'admin@gmail.com' ? 'admin' : 'student';
       setRole(role);
       toast({
         title: "Login Successful",
@@ -88,21 +89,24 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleSignup = async (values: SignupFormValues) => {
     setLoading(true);
     try {
-      initiateEmailSignUp(auth, values.email, values.password);
+      const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
       
       auth.onAuthStateChanged(user => {
         if (user) {
           const userRef = doc(firestore, "users", user.uid);
           const { password, ...userData } = values;
+          const role = values.email === 'admin@gmail.com' ? 'admin' : 'student';
+          
           setDocumentNonBlocking(userRef, {
             ...userData,
             id: user.uid,
-            role: "student"
+            role: role
           }, { merge: true });
+          
+          setRole(role);
         }
       });
       
-      setRole('student');
       toast({
         title: "Registration Successful",
         description: "Your account has been created. Please log in.",
@@ -119,11 +123,13 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
     }
   };
 
+  const defaultTab = isAdmin ? "login" : "login";
+
   return (
-    <Tabs defaultValue="login" className="w-full max-w-md">
+    <Tabs defaultValue={defaultTab} className="w-full max-w-md">
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="login">Login</TabsTrigger>
-        {!isAdmin && <TabsTrigger value="register">Register</TabsTrigger>}
+        <TabsTrigger value="register">Register</TabsTrigger>
       </TabsList>
       <TabsContent value="login">
         <Card className="border-none shadow-lg">
@@ -158,59 +164,57 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
           </CardContent>
         </Card>
       </TabsContent>
-      {!isAdmin && (
-        <TabsContent value="register">
-          <Card className="border-none shadow-lg">
-            <CardHeader>
-              <CardTitle>Create an Account</CardTitle>
-              <CardDescription>
-                Join TutorAI and start your intelligent learning journey.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <form onSubmit={signupForm.handleSubmit(handleSignup)} className="space-y-4">
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-firstName">First Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="signup-firstName" placeholder="John" {...signupForm.register("firstName")} className="pl-10" />
-                      </div>
-                      {signupForm.formState.errors.firstName && <p className="text-sm text-destructive">{signupForm.formState.errors.firstName.message}</p>}
+      <TabsContent value="register">
+        <Card className="border-none shadow-lg">
+          <CardHeader>
+            <CardTitle>Create an Account</CardTitle>
+            <CardDescription>
+              Join TutorAI and start your intelligent learning journey.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <form onSubmit={signupForm.handleSubmit(handleSignup)} className="space-y-4">
+               <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-firstName">First Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="signup-firstName" placeholder="John" {...signupForm.register("firstName")} className="pl-10" />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-lastName">Last Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="signup-lastName" placeholder="Doe" {...signupForm.register("lastName")} className="pl-10" />
-                      </div>
-                      {signupForm.formState.errors.lastName && <p className="text-sm text-destructive">{signupForm.formState.errors.lastName.message}</p>}
+                    {signupForm.formState.errors.firstName && <p className="text-sm text-destructive">{signupForm.formState.errors.firstName.message}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-lastName">Last Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="signup-lastName" placeholder="Doe" {...signupForm.register("lastName")} className="pl-10" />
                     </div>
+                    {signupForm.formState.errors.lastName && <p className="text-sm text-destructive">{signupForm.formState.errors.lastName.message}</p>}
                   </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="signup-email" type="email" placeholder="m@example.com" {...signupForm.register("email")} className="pl-10" />
-                  </div>
-                  {signupForm.formState.errors.email && <p className="text-sm text-destructive">{signupForm.formState.errors.email.message}</p>}
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
-                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="signup-password" type="password" {...signupForm.register("password")} className="pl-10" />
-                  </div>
-                  {signupForm.formState.errors.password && <p className="text-sm text-destructive">{signupForm.formState.errors.password.message}</p>}
+              <div className="space-y-2">
+                <Label htmlFor="signup-email">Email</Label>
+                 <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="signup-email" type="email" placeholder="m@example.com" {...signupForm.register("email")} className="pl-10" />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Creating account..." : "Create Account"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      )}
+                {signupForm.formState.errors.email && <p className="text-sm text-destructive">{signupForm.formState.errors.email.message}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="signup-password">Password</Label>
+                 <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="signup-password" type="password" {...signupForm.register("password")} className="pl-10" />
+                </div>
+                {signupForm.formState.errors.password && <p className="text-sm text-destructive">{signupForm.formState.errors.password.message}</p>}
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Creating account..." : "Create Account"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </TabsContent>
     </Tabs>
   );
 }

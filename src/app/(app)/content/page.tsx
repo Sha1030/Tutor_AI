@@ -1,3 +1,6 @@
+
+'use client';
+
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,9 +20,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { contentManagementData } from '@/lib/mock-data';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ContentPage() {
+  const firestore = useFirestore();
+  const coursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'courses');
+  }, [firestore]);
+
+  const { data: courses, isLoading } = useCollection(coursesQuery);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -45,17 +58,28 @@ export default function ContentPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {contentManagementData.map((course) => (
+              {isLoading &&
+                [...Array(3)].map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-4 w-3/4" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-1/2" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-1/4" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-3/4" /></TableCell>
+                    <TableCell><Skeleton className="h-8 w-8" /></TableCell>
+                  </TableRow>
+                ))}
+              {courses?.map((course: any) => (
                 <TableRow key={course.id}>
-                  <TableCell className="font-medium">{course.title}</TableCell>
-                  <TableCell>{course.subject}</TableCell>
-                  <TableCell>{course.modules}</TableCell>
+                  <TableCell className="font-medium">{course.name}</TableCell>
+                  <TableCell>{course.subject || 'N/A'}</TableCell>
+                  <TableCell>{course.modules || 0}</TableCell>
                   <TableCell>
                     <Badge variant={course.status === 'Published' ? 'default' : 'secondary'}>
-                      {course.status}
+                      {course.status || 'Draft'}
                     </Badge>
                   </TableCell>
-                  <TableCell>{course.lastUpdated}</TableCell>
+                  <TableCell>{course.lastUpdated || 'N/A'}</TableCell>
                   <TableCell>
                      <DropdownMenu>
                       <DropdownMenuTrigger asChild>
