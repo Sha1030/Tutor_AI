@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the TutorAI system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., Student, Instructor, Admin)."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "role"
+      ]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents a course offered by TutorAI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the course entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the course."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the course."
+        },
+        "instructorId": {
+          "type": "string",
+          "description": "Reference to User (Instructor). (Relationship: User 1:N Course)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "instructorId"
+      ]
+    },
+    "Module": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Module",
+      "type": "object",
+      "description": "Represents a module within a course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the module entity."
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to Course. (Relationship: Course 1:N Module)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the module."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the module (e.g., text, links to resources)."
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "title",
+        "content"
+      ]
+    },
+    "Assessment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Assessment",
+      "type": "object",
+      "description": "Represents an assessment or quiz.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the assessment entity."
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to Module. (Relationship: Module 1:N Assessment)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the assessment."
+        },
+        "questions": {
+          "type": "array",
+          "description": "List of question ids in this assessment",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "moduleId",
+        "title",
+        "questions"
+      ]
+    },
+    "Question": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Question",
+      "type": "object",
+      "description": "Represents a single question in an assessment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the question entity."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text of the question."
+        },
+        "options": {
+          "type": "array",
+          "description": "List of answer options for the question.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer(s) for the question"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of question: multiple choice, true/false, fill in the blank, etc."
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "options",
+        "correctAnswer",
+        "type"
+      ]
+    },
+    "Submission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Submission",
+      "type": "object",
+      "description": "Represents a student's submission for an assessment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the submission entity."
+        },
+        "assessmentId": {
+          "type": "string",
+          "description": "Reference to Assessment. (Relationship: Assessment 1:N Submission)"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to User (Student). (Relationship: User 1:N Submission)"
+        },
+        "submissionTime": {
+          "type": "string",
+          "description": "Timestamp of when the submission was made.",
+          "format": "date-time"
+        },
+        "answers": {
+          "type": "array",
+          "description": "Student answers for each question in the assessment",
+          "items": {
+            "type": "string"
+          }
+        },
+        "score": {
+          "type": "number",
+          "description": "The score the student achieved on the assessment"
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Instructor feedback on the submission."
+        }
+      },
+      "required": [
+        "id",
+        "assessmentId",
+        "studentId",
+        "submissionTime",
+        "answers",
+        "score"
+      ]
+    },
+    "LearningBehavior": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningBehavior",
+      "type": "object",
+      "description": "Represents a user's learning behaviour.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the learning behaviour entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N LearningBehavior)"
+        },
+        "taskId": {
+          "type": "string",
+          "description": "The current task or course"
+        },
+        "timeSpent": {
+          "type": "number",
+          "description": "Time spent on task or course."
+        },
+        "engagementLevel": {
+          "type": "string",
+          "description": "Engagement level during task."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the activity",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "taskId",
+        "timeSpent",
+        "engagementLevel",
+        "timestamp"
+      ]
+    },
+    "Recommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Recommendation",
+      "type": "object",
+      "description": "Represents a personalized learning recommendation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the recommendation entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to User (Student). (Relationship: User 1:N Recommendation)"
+        },
+        "contentId": {
+          "type": "string",
+          "description": "Reference to Module or Assessment. ID of the recommended content (Module or Assessment)."
+        },
+        "contentType": {
+          "type": "string",
+          "description": "Type of recommended content (e.g., Module, Assessment)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the recommendation (e.g., Skill gap, Practice)."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty of the recommended learning material"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "contentId",
+        "contentType",
+        "reason"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. User ID is used as document ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Stores course information. Instructor ID is stored in the course document.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/modules/{moduleId}",
+        "definition": {
+          "entityName": "Module",
+          "schema": {
+            "$ref": "#/backend/entities/Module"
+          },
+          "description": "Stores modules within a course. Course ID is stored in the module document.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            },
+            {
+              "name": "moduleId",
+              "description": "The unique identifier of the module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/modules/{moduleId}/assessments/{assessmentId}",
+        "definition": {
+          "entityName": "Assessment",
+          "schema": {
+            "$ref": "#/backend/entities/Assessment"
+          },
+          "description": "Stores assessments within a module. Module ID is stored in the assessment document.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            },
+            {
+              "name": "moduleId",
+              "description": "The unique identifier of the module."
+            },
+            {
+              "name": "assessmentId",
+              "description": "The unique identifier of the assessment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/modules/{moduleId}/assessments/{assessmentId}/submissions/{submissionId}",
+        "definition": {
+          "entityName": "Submission",
+          "schema": {
+            "$ref": "#/backend/entities/Submission"
+          },
+          "description": "Stores submissions for an assessment. Assessment ID and student ID are stored in the submission document.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the course."
+            },
+            {
+              "name": "moduleId",
+              "description": "The unique identifier of the module."
+            },
+            {
+              "name": "assessmentId",
+              "description": "The unique identifier of the assessment."
+            },
+            {
+              "name": "submissionId",
+              "description": "The unique identifier of the submission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/learning_behaviors/{learningBehaviorId}",
+        "definition": {
+          "entityName": "LearningBehavior",
+          "schema": {
+            "$ref": "#/backend/entities/LearningBehavior"
+          },
+          "description": "Stores learning behavior data for a user. User ID is stored in the document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "learningBehaviorId",
+              "description": "The unique identifier of the learning behavior entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/recommendations/{recommendationId}",
+        "definition": {
+          "entityName": "Recommendation",
+          "schema": {
+            "$ref": "#/backend/entities/Recommendation"
+          },
+          "description": "Stores learning recommendations for a user. User ID is stored in the document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "recommendationId",
+              "description": "The unique identifier of the recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/questions/{questionId}",
+        "definition": {
+          "entityName": "Question",
+          "schema": {
+            "$ref": "#/backend/entities/Question"
+          },
+          "description": "Stores all questions used inside of assessments.",
+          "params": [
+            {
+              "name": "questionId",
+              "description": "The unique identifier of the question."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be scalable and flexible, accommodating a wide variety of dynamic data. It centers around user-owned data and course-related entities, employing path-based ownership where possible and denormalization for authorization independence. All top-level collection have IDs that are unpredictable, generated on the client side. \n\n*   **User Data**: Each user has their own dedicated space under `/users/{userId}` to store personal information and activities. This approach is well-suited for private data, making security rules straightforward. The `LearningBehavior` and `Recommendation` subcollections are organized under users to associate these entities directly with a specific student.\n*   **Course Structure**: The courses are stored under `/courses/{courseId}`, along with related modules and assessments. This allows easy querying of course-related data. Instructor association is maintained via the `instructorId` field within the `Course` entity.\n*   **Assessment and Submissions:** Assessments are nested under Modules (`/courses/{courseId}/modules/{moduleId}/assessments/{assessmentId}`), and Submissions are nested under Assessments (`/courses/{courseId}/modules/{moduleId}/assessments/{assessmentId}/submissions/{submissionId}`). This hierarchy reflects the relationships between courses, modules, assessments, and submissions, simplifying data retrieval and security rules. The `studentId` is stored on the submissions to know which user submitted the assessment and is necessary for querying.\n*   **Authorization Independence:**  Each document contains the necessary information for access control. For example, submissions contain the `studentId` to determine the owner.\n*   **QAPs Support:** The structure supports secure `list` operations by segregating data based on ownership and function. Access to user data is restricted to the authenticated user, and course content can be secured based on instructor or admin roles."
+  }
+}
