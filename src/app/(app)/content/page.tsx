@@ -20,16 +20,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ContentPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
+
   const coursesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // Only fetch courses if the user is logged in.
+    if (!firestore || !user) return null;
     return collection(firestore, 'courses');
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
