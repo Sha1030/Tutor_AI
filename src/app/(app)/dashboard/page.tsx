@@ -27,6 +27,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useUser } from '@/firebase';
 
 const activityIcons = {
   video: <Video className="h-5 w-5 text-accent" />,
@@ -46,6 +50,16 @@ const chartConfig = {
 };
 
 export default function DashboardPage() {
+  const firestore = useFirestore();
+  const { user } = useUser();
+
+  const coursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'courses'));
+  }, [firestore]);
+
+  const { data: courses, isLoading: coursesLoading } = useCollection(coursesQuery);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -143,28 +157,38 @@ export default function DashboardPage() {
             <CardDescription>Continue your learning journey.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {studentProgress.courses.map(course => (
+            {coursesLoading && [...Array(3)].map((_, i) => (
+              <div key={i} className="flex items-center gap-4 rounded-lg p-2">
+                <Skeleton className="h-[75px] w-[100px] rounded-md" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-2 w-full" />
+                </div>
+              </div>
+            ))}
+            {courses?.map((course: any) => (
               <div
                 key={course.id}
                 className="flex items-center gap-4 rounded-lg p-2 transition-colors hover:bg-muted/50"
               >
                 <Image
                   src={`https://picsum.photos/seed/${course.id}/100/75`}
-                  alt={course.title}
+                  alt={course.name}
                   width={100}
                   height={75}
                   className="rounded-md"
                   data-ai-hint="abstract texture"
                 />
                 <div className="flex-1">
-                  <h3 className="font-semibold">{course.title}</h3>
+                  <h3 className="font-semibold">{course.name}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {course.subject}
+                    {course.subject || 'N/A'}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
-                    <Progress value={course.progress} className="h-2 w-full" />
+                    <Progress value={course.progress || 0} className="h-2 w-full" />
                     <span className="text-xs font-semibold text-muted-foreground">
-                      {course.progress}%
+                      {course.progress || 0}%
                     </span>
                   </div>
                 </div>

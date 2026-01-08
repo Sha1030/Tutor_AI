@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useAuth } from "@/firebase";
+import {
+  initiateEmailSignIn,
+  initiateEmailSignUp,
+} from "@/firebase/non-blocking-login";
+import { doc, setDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,17 +27,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mail, Lock, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUserRole } from "@/hooks/use-user-role";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address."),
   password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
-const signupSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  email: z.string().email("Invalid email address."),
-  password: z.string().min(6, "Password must be at least 6 characters."),
-});
+const signupSchema = z
+  .object({
+    firstName: z.string().min(2, "First name must be at least 2 characters."),
+    lastName: z.string().min(2, "Last name must be at least 2 characters."),
+    email: z.string().email("Invalid email address."),
+    password: z.string().min(6, "Password must be at least 6 characters."),
+  });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 type SignupFormValues = z.infer<typeof signupSchema>;
@@ -40,6 +50,8 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const { setRole } = useUserRole();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -48,39 +60,63 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const signupForm = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
-  const handleLogin = (values: LoginFormValues) => {
+  const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
-    console.log("Login values:", values);
-    const role = isAdmin ? 'admin' : 'student';
-    setRole(role);
-    // Mock Firebase login
-    setTimeout(() => {
+    try {
+      initiateEmailSignIn(auth, values.email, values.password);
+      const role = isAdmin ? 'admin' : 'student';
+      setRole(role);
       toast({
         title: "Login Successful",
         description: "Welcome back!",
       });
       router.push("/dashboard");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message,
+      });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
-  const handleSignup = (values: SignupFormValues) => {
+  const handleSignup = async (values: SignupFormValues) => {
     setLoading(true);
-    console.log("Signup values:", values);
-    setRole('student');
-    // Mock Firebase signup
-    setTimeout(() => {
+    try {
+      initiateEmailSignUp(auth, values.email, values.password);
+      
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          const userRef = doc(firestore, "users", user.uid);
+          const { password, ...userData } = values;
+          setDocumentNonBlocking(userRef, {
+            ...userData,
+            id: user.uid,
+            role: "student"
+          }, { merge: true });
+        }
+      });
+      
+      setRole('student');
       toast({
         title: "Registration Successful",
         description: "Your account has been created. Please log in.",
       });
-      // In a real app, you might auto-login or redirect to login tab
-      router.push("/dashboard"); 
+      router.push("/dashboard");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: error.message,
+      });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -133,14 +169,24 @@ export function AuthForm({ isAdmin = false }: { isAdmin?: boolean }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <form onSubmit={signupForm.handleSubmit(handleSignup)} className="space-y-4">
-                 <div className="space-y-2">
-                  <Label htmlFor="signup-name">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="signup-name" placeholder="John Doe" {...signupForm.register("name")} className="pl-10" />
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-firstName">First Name</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="signup-firstName" placeholder="John" {...signupForm.register("firstName")} className="pl-10" />
+                      </div>
+                      {signupForm.formState.errors.firstName && <p className="text-sm text-destructive">{signupForm.formState.errors.firstName.message}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-lastName">Last Name</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="signup-lastName" placeholder="Doe" {...signupForm.register("lastName")} className="pl-10" />
+                      </div>
+                      {signupForm.formState.errors.lastName && <p className="text-sm text-destructive">{signupForm.formState.errors.lastName.message}</p>}
+                    </div>
                   </div>
-                   {signupForm.formState.errors.name && <p className="text-sm text-destructive">{signupForm.formState.errors.name.message}</p>}
-                </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                    <div className="relative">
