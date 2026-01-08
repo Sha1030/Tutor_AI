@@ -3,8 +3,6 @@
 
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import { useUserRole } from '@/hooks/use-user-role';
-import { useEffect } from 'react';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export default function RootLayout({
@@ -12,22 +10,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { setRole } = useUserRole();
-
-  useEffect(() => {
-    // This is a workaround to ensure the role is initialized from storage on load
-    const storedState = localStorage.getItem('user-role-storage');
-    if (storedState) {
-      try {
-        const { state } = JSON.parse(storedState);
-        if (state && state.role) {
-          setRole(state.role);
-        }
-      } catch (e) {
-        console.error("Failed to parse user role from storage", e);
-      }
-    }
-  }, [setRole]);
 
   return (
     <html lang="en" suppressHydrationWarning>
